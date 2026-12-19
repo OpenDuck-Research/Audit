@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6046D8"/>
+      <stop offset="1" stop-color="#167E8B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+
+  <!-- Audit panel -->
+  <rect x="26" y="22" width="76" height="84" rx="15" fill="#F7F7FC"/>
+  <path d="M41 43c5-7 17-7 22 0-5 7-17 7-22 0Z" fill="none"
+        stroke="#40317E" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="52" cy="43" r="2.5" fill="#40317E"/>
+
+  <!-- Read-only setting rows -->
+  <rect x="40" y="56" width="35" height="5" rx="2.5" fill="#D9D8E8"/>
+  <circle cx="85" cy="58.5" r="4" fill="#37B994"/>
+
+  <rect x="40" y="71" width="28" height="5" rx="2.5" fill="#D9D8E8"/>
+  <circle cx="85" cy="73.5" r="4" fill="#F4A340"/>
+
+  <rect x="40" y="86" width="38" height="5" rx="2.5" fill="#D9D8E8"/>
+  <circle cx="85" cy="88.5" r="4" fill="#37B994"/>
+
+  <!-- Small distinctive status spark -->
+  <path d="M94 28v8M90 32h8" stroke="#FFC968" stroke-width="3" stroke-linecap="round"/>
+</svg>
+
