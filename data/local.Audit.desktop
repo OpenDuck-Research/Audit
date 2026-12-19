@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Audit
+GenericName=Security audit
+Comment=Read-only security and privacy audit
+Keywords=security;privacy;audit;hardening;
+Exec="@BIN@"
+Icon=local.Audit
+Terminal=false
+StartupNotify=true
+Categories=System;Security;
