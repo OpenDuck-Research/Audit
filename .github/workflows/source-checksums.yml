@@ -25,7 +25,7 @@ jobs:
           sha256sum source-code.zip | cut -d ' ' -f 1 > source-code.zip.sha256
           sha256sum source-code.tar.gz | cut -d ' ' -f 1 > source-code.tar.gz.sha256
 
-      - name: Upload checksum files to the release
+            - name: Upload checksum files to the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
@@ -33,4 +33,6 @@ jobs:
           gh release upload "$TAG" \
             source-code.zip.sha256 \
             source-code.tar.gz.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
             --clobber
+
