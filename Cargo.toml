@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/audit-core", "crates/audit-gui"]
+members = ["audit-core", "audit-gui"]
 resolver = "3"
 
 [workspace.package]
