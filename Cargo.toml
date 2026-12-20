@@ -10,7 +10,7 @@ publish = false
 
 # Exact versions: an upgrade is always a deliberate, reviewed edit.
 [workspace.dependencies]
-audit-core = { path = "crates/audit-core" }
+audit-core = { path = "audit-core" }
 libc = "=0.2.191"
 landlock = "=0.4.8"
 gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_10"] }
