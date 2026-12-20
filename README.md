@@ -1,4 +1,4 @@
-# Audit
+## Welcome! :rocket: Audit
 
 A read-only security and privacy audit for Linux. It reads your system settings, tells you what is weak, why it matters and what you can do. It never changes anything and never uses the internet.
 
@@ -6,8 +6,11 @@ A read-only security and privacy audit for Linux. It reads your system settings,
 - A 0 to 100 score; critical problems cap it at 40
 - Accept a risk you understand: it leaves the score, and Audit remembers it
 - Runs as your normal user. No root, no telemetry, no network , and it never reads passwords, keys or secrets
+  
+<img src="/Screenshot.png" alt="Audit screenshot" width="700" height="400">            <img src="/data/local.Audit.svg" alt="Audit" width="85" height="80">
 
-## 6. Run, install, develop
+
+## Run, install, develop
 
 Supported: Fedora, and Debian or Ubuntu with libadwaita 1.5 or newer (Ubuntu 24.04+).
 
