@@ -195,6 +195,23 @@ Install Rust with [rustup](https://rustup.rs); `rust-toolchain.toml` selects the
 
 Users also need the GTK4 and libadwaita runtime packages (see README).
 
+### Fedora RPM
+
+`packaging/rpm/openduck-audit.spec` packages the native release as `openduck-audit`, installs `/usr/bin/audit` with the `local.Audit` desktop entry and icon, and requires GTK 4.10+ and libadwaita 1.5+. Update the spec's `Version` alongside `[workspace.package].version` before a new release. Build it on the target architecture after `./tools/release.sh`:
+
+```sh
+ARCH="$(uname -m)"
+RPM_ARCH="$(rpm --eval '%{_arch}')"
+test "$ARCH" = "$RPM_ARCH"
+mkdir -p "$HOME/rpmbuild"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
+cp "dist/audit-2.2.1-linux-$ARCH.tar.gz" "$HOME/rpmbuild/SOURCES/"
+cp packaging/rpm/openduck-audit.spec "$HOME/rpmbuild/SPECS/"
+rpmbuild --define "_topdir $HOME/rpmbuild" -bb \
+  "$HOME/rpmbuild/SPECS/openduck-audit.spec"
+```
+
+The resulting RPM is architecture-specific. Inspect its file list and runtime requirements with `rpm -qpl` and `rpm -qpR`; install it on Fedora with `sudo dnf install ./path/to/openduck-audit.rpm`. The application itself still runs as the normal user and does not access the network.
+
 ## 8. Dependencies
 
 Four direct dependencies, all pinned to exact, current stable versions in `Cargo.toml`: `libc` and `landlock` (the scan crate, 10 crates in total with their own dependencies) and `gtk4` and `libadwaita` (the window; the whole workspace is 69 crates, nearly all the GTK bindings). Features are limited to GTK 4.10 and libadwaita 1.5. The toolchain is pinned in `rust-toolchain.toml`. `deny.toml` bans networking and TLS crates and unknown registries, and `./check.sh` fails on advisories.

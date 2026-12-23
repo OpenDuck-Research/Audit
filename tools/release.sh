@@ -16,7 +16,7 @@ readelf -dW "$bin" | grep -qE 'BIND_NOW|FLAGS.*NOW' || { echo "no BIND_NOW" >&2;
 readelf -lW "$bin" | grep GNU_STACK | grep -qv RWE || { echo "executable stack" >&2; exit 1; }
 rm -rf "dist/$name"
 mkdir -p "dist/$name"
-cp "$bin" install.sh README.md CHANGELOG.md "dist/$name/"
+cp "$bin" install.sh README.md CHANGELOG.md LICENSE "dist/$name/"
 cp -r data docs "dist/$name/"
 (cd dist && tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner -cf - "$name" \
     | gzip -n > "$name.tar.gz" && sha256sum "$name.tar.gz" > SHA256SUMS)
