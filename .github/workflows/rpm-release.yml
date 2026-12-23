@@ -1,0 +1,90 @@
+name: Fedora RPM release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rpm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            desktop-file-utils \
+            libadwaita-1-dev \
+            libglib2.0-dev \
+            libgtk-4-dev \
+            pkg-config \
+            rpm \
+            strace
+
+      - name: Install pinned cargo-deny
+        run: cargo install --locked cargo-deny@0.22.3
+
+      - name: Verify and build release archive
+        run: |
+          ./tools/verify.sh
+          ./tools/release.sh
+          (cd dist && sha256sum -c SHA256SUMS)
+
+      - name: Build RPM and checksum
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Release tag $GITHUB_REF_NAME must match Cargo version v$version" >&2
+            exit 1
+          fi
+
+          arch="$(uname -m)"
+          rpm_arch="$(rpm --eval '%{_arch}')"
+          if [[ "$arch" != "$rpm_arch" ]]; then
+            echo "Release archive architecture $arch differs from RPM architecture $rpm_arch" >&2
+            exit 1
+          fi
+
+          topdir="$RUNNER_TEMP/rpmbuild"
+          mkdir -p "$topdir"/{BUILD,BUILDROOT,RPMS,SOURCES,SPECS,SRPMS}
+          cp "dist/audit-$version-linux-$arch.tar.gz" "$topdir/SOURCES/"
+          sed 's|^Exec="@BIN@"$|Exec=/usr/bin/audit|' data/local.Audit.desktop \
+            > "$RUNNER_TEMP/local.Audit.desktop"
+          desktop-file-validate "$RUNNER_TEMP/local.Audit.desktop"
+          grep -Fx 'Exec=/usr/bin/audit' "$RUNNER_TEMP/local.Audit.desktop"
+          sed "s/^Version:.*/Version:        $version/" \
+            packaging/rpm/openduck-audit.spec > "$topdir/SPECS/openduck-audit.spec"
+          rpmbuild --define "_topdir $topdir" -bb \
+            "$topdir/SPECS/openduck-audit.spec"
+
+          rpm_file="$(find "$topdir/RPMS/$rpm_arch" -maxdepth 1 -type f \
+            -name "openduck-audit-$version-*.rpm" -print -quit)"
+          test -n "$rpm_file"
+          rpm -qpl "$rpm_file"
+          rpm -qpR "$rpm_file"
+
+          rpm_name="$(basename "$rpm_file")"
+          cp "$rpm_file" dist/
+          (cd dist && sha256sum "$rpm_name" > "$rpm_name.sha256")
+          echo "rpm_name=$rpm_name" >> "$GITHUB_OUTPUT"
+
+      - name: Upload RPM and SHA-256 to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" \
+            "dist/${{ steps.package.outputs.rpm_name }}" \
+            "dist/${{ steps.package.outputs.rpm_name }}.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
