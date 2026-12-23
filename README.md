@@ -41,7 +41,7 @@ Install Rust with [rustup](https://rustup.rs); `rust-toolchain.toml` selects the
 |---|---|
 
  
- [<img src="art/badge_github_releases.png" alt="Get it from GitHub Releases" height="60">](https://github.com/OpenDuck-Research/Audit/releases) 
+[![Download from GitHub Releases](https://img.shields.io/badge/Download-GitHub%20Releases-blue?logo=github)](https://github.com/OpenDuck-Research/Audit/releases/latest)
 
 
  
