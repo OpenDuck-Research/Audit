@@ -166,6 +166,18 @@ The baseline is strict. Some fixes cost convenience; each finding's advice says 
 | UPD-03 | Medium | Automatic updates on | `/etc/systemd/system/timers.target.wants` |
 
 
+
+
+## Build packages
+
+Install Rust, GTK4/libadwaita development files, and `rpmbuild`/`dpkg-deb`.
+Run `./tools/package.sh` to build RPM and DEB packages with SHA-256 files in
+`dist/packages/`. Run the **Package release** workflow manually with an existing
+tag to build packages and upload them to a draft release.
+
+
+
+
 ## 6. Run, install, develop
 
 Supported: Fedora, and Debian or Ubuntu with libadwaita 1.5 or newer (Ubuntu 24.04+).
