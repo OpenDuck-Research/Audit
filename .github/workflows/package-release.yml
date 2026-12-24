@@ -50,7 +50,7 @@ jobs:
           cargo test --locked
 
       - name: Build RPM and DEB with checksums
-        run: sh./tools/package.sh all source
+        run: sh ./tools/package.sh all source
 
       - name: Create draft GitHub release
         env:
