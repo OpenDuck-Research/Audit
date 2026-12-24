@@ -1,71 +1,78 @@
-## Welcome! :rocket: Audit      
-[![CodeQL](https://github.com/OpenDuck-Research/Audit/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/OpenDuck-Research/Audit/actions/workflows/github-code-scanning/codeql)           [![Dependabot Updates](https://github.com/OpenDuck-Research/Audit/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/OpenDuck-Research/Audit/actions/workflows/dependabot/dependabot-updates)                                                                                                                                                                                                                                                                    [![Rust](https://github.com/OpenDuck-Research/Audit/actions/workflows/Rust.yml/badge.svg)](https://github.com/OpenDuck-Research/Audit/actions/workflows/Rust.yml)   
+# Audit
 
+[![CodeQL](https://github.com/OpenDuck-Research/Audit/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/OpenDuck-Research/Audit/actions/workflows/github-code-scanning/codeql)
+[![Dependabot](https://github.com/OpenDuck-Research/Audit/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/OpenDuck-Research/Audit/actions/workflows/dependabot/dependabot-updates)
+[![Rust](https://github.com/OpenDuck-Research/Audit/actions/workflows/Rust.yml/badge.svg)](https://github.com/OpenDuck-Research/Audit/actions/workflows/Rust.yml)
 
-A read-only security and privacy audit for Linux. It reads your system settings, tells you what is weak, why it matters and what you can do. It never changes anything and never uses the internet.
+A read-only security and privacy audit for Linux. Audit checks your system settings, explains what may be weak and why, and suggests what you can do. It does not change your system or use the internet.
 
-- 100 checks across the kernel, disk encryption, files, network, firewall, accounts, camera and microphone, privacy, app permissions and updates
-- A 0 to 100 score; critical problems cap it at 40
-- Accept a risk you understand: it leaves the score, and Audit remembers it
-- Runs as your normal user. No root, no telemetry, no network , and it never reads passwords, keys or secrets
+- 100 checks covering the kernel, disk encryption, files, network, firewall, accounts, camera and microphone, privacy, app permissions, and updates
+- A score from 0 to 100; critical issues cap the score at 40
+- Risk acknowledgements are remembered
+- Runs as your normal user—no root, telemetry, or network access
+- Never reads passwords, keys, or secrets
 
-    <img src="/Screenshot.png" alt="Audit screenshot" width="700" height="450">
-                                                                                                  
+![Audit screenshot](Screenshot.png)
 
+## Download and install
 
-## Run, install, develop
+[View all releases](https://github.com/OpenDuck-Research/Audit/releases/latest)
 
-Supported: Fedora, and Debian or Ubuntu with libadwaita 1.5 or newer (Ubuntu 24.04+).
+### Debian / Ubuntu
 
-    # Fedora
-    sudo dnf install gcc pkgconf-pkg-config glib2-devel gtk4-devel libadwaita-devel
-    
-    # Debian / Ubuntu
-    sudo apt install build-essential pkg-config libglib2.0-dev libgtk-4-dev libadwaita-1-dev
+[Download the `.deb` package](https://github.com/OpenDuck-Research/Audit/releases/download/v1.0.0/audit_2.2.1_amd64.deb), then run:
 
-Install Rust with [rustup](https://rustup.rs); `rust-toolchain.toml` selects the version. Then, as your normal user, never with sudo:
+```bash
+sudo apt install ./audit_2.2.1_amd64.deb
+```
 
-    cargo run --release --locked -p audit-gui      # run
-    ./install.sh                                   # add to your app menu (./install.sh --remove)
-    ./check.sh                                     # format, lint, tests, dependencies
-    ./tools/verify.sh                              # trace the scan (needs strace)
-    ./tools/release.sh                             # hardened release in dist/
+### Fedora
 
-`check.sh` needs `cargo install --locked cargo-deny@0.22.3` once. `crates/audit-core` holds the checks and needs no GTK; `crates/audit-gui` is the window.
+[Download the `.rpm` package](https://github.com/OpenDuck-Research/Audit/releases/download/v1.0.0/audit-2.2.1-1.x86_64.rpm), then run:
 
+```bash
+sudo dnf install ./audit-2.2.1-1.x86_64.rpm
+```
 
-## Install options
+## Build from source
 
+Supported on Fedora and Debian or Ubuntu with libadwaita 1.5 or newer (Ubuntu 24.04+).
 
-| Source | |
-|---|---|
+Install the build dependencies:
 
- 
-[![Download from GitHub Releases](https://img.shields.io/badge/Download-GitHub%20Releases-blue?logo=github)](https://github.com/OpenDuck-Research/Audit/releases/latest)
+```bash
+# Fedora
+sudo dnf install gcc pkgconf-pkg-config glib2-devel gtk4-devel libadwaita-devel
 
+# Debian / Ubuntu
+sudo apt install build-essential pkg-config libglib2.0-dev libgtk-4-dev libadwaita-1-dev
+```
 
- 
+Install Rust with [rustup](https://rustup.rs). The required Rust version is set in `rust-toolchain.toml`.
 
- 
+Run these commands as your normal user, **not** with `sudo`:
 
+```bash
+cargo run --release --locked -p audit-gui
+./install.sh
+```
 
+To remove the app-menu entry, run `./install.sh --remove`.
 
- If you cant install it please see the WIKI    
+## Development
 
- 
-https://github.com/OpenDuck-Research/Audit/wiki/Installing-Audit-Exmaple.  
+```bash
+./check.sh          # formatting, linting, tests, and dependency checks
+./tools/verify.sh   # trace the scan; requires strace
+./tools/release.sh  # build a hardened release in dist/
+```
 
+Install `cargo-deny` once before running `check.sh`:
 
-   [docs/development.md](docs/development.md).   
+```bash
+cargo install --locked cargo-deny@0.22.3
+```
 
+The core checks are in `crates/audit-core` and do not require GTK. The desktop app is in `crates/audit-gui`.
 
-
- 
-
-
- 
- 
- or if you are a Dev Help Us to develop more easy options such as flat-hub options although there are limitations for it please see wiki or share you ideas their.
-
-
-Everything else, including how each check works and how to build a release, is in [docs/development.md](docs/development.md).
+See [docs/development.md](docs/development.md) for details on the checks and release builds.
