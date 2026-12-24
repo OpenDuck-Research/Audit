@@ -197,7 +197,7 @@ Users also need the GTK4 and libadwaita runtime packages (see README).
 
 ### Fedora RPM
 
-`packaging/rpm/openduck-audit.spec` packages the native release as `openduck-audit`, installs `/usr/bin/audit` with the `local.Audit` desktop entry and icon, and requires GTK 4.10+ and libadwaita 1.5+. The `Fedora RPM release` GitHub Actions workflow runs when a GitHub Release is published. It verifies the tag is `vVERSION` and matches `[workspace.package].version`, builds and checks the native release, builds the RPM, calculates its SHA-256, then uploads both files to that release. It currently builds x86_64 packages on Ubuntu 24.04; a release created by a workflow using only `GITHUB_TOKEN` will not trigger this workflow due to GitHub's event-recursion restrictions.
+`packaging/rpm/openduck-audit.spec` packages the native release as `openduck-audit`, installs `/usr/bin/audit` with the `local.Audit` desktop entry and icon, and requires GTK 4.10+ and libadwaita 1.5+. The `Fedora RPM release` GitHub Actions workflow runs when a GitHub Release is published. It uses Cargo and the RPM spec for the package version, builds and checks the native release, calculates the RPM's SHA-256, then uploads both files to the triggering GitHub Release; the release tag may differ from the RPM version. It currently builds x86_64 packages on Ubuntu 24.04. A manually published release created by a workflow using only `GITHUB_TOKEN` will not trigger this workflow due to GitHub's event-recursion restrictions; after this workflow is merged, use its `workflow_dispatch` input `release_tag` to package an already-published release.
 
 For a local build, update the spec's `Version` alongside `[workspace.package].version`, then run `./tools/release.sh` and build on the target architecture:
 

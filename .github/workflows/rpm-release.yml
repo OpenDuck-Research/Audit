@@ -3,6 +3,12 @@ name: Fedora RPM release
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published GitHub Release tag to upload the RPM to
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -15,6 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.event.release.tag_name }}
 
       - name: Install build dependencies
         run: |
@@ -40,14 +48,13 @@ jobs:
       - name: Build RPM and checksum
         id: package
         shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.event.release.tag_name }}
         run: |
           set -euo pipefail
 
           version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "Release tag $GITHUB_REF_NAME must match Cargo version v$version" >&2
-            exit 1
-          fi
+          echo "Building RPM version $version for GitHub Release tag $RELEASE_TAG"
 
           arch="$(uname -m)"
           rpm_arch="$(rpm --eval '%{_arch}')"
@@ -82,8 +89,9 @@ jobs:
       - name: Upload RPM and SHA-256 to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.event.release.tag_name }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" \
+          gh release upload "$RELEASE_TAG" \
             "dist/${{ steps.package.outputs.rpm_name }}" \
             "dist/${{ steps.package.outputs.rpm_name }}.sha256" \
             --repo "$GITHUB_REPOSITORY" \
