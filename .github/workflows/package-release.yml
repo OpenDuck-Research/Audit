@@ -1,0 +1,61 @@
+name: Package release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Any existing Git tag to package (for example v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out packaging workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Check out selected source tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          path: source
+          fetch-depth: 0
+
+      - name: Validate selected tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -eu
+          git check-ref-format "refs/tags/$RELEASE_TAG"
+          git -C source show-ref --verify --quiet "refs/tags/$RELEASE_TAG"
+          test "$(git -C source rev-parse HEAD)" = "$(git -C source rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
+
+      - name: Install build and package dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libglib2.0-dev libgtk-4-dev libadwaita-1-dev binutils rpm dpkg-dev
+
+      - name: Check formatting, lint, and tests
+        run: |
+          cd source
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+      - name: Build RPM and DEB with checksums
+        run: ./tools/package.sh all source
+
+      - name: Create draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/packages/*.rpm dist/packages/*.deb dist/packages/*.sha256 \
+            --draft --verify-tag --generate-notes --title "Audit $RELEASE_TAG"
