@@ -6,12 +6,12 @@ Audit is a read-only security and privacy audit for Linux, written in Rust with 
 
 | Property | Enforced by | Verified by |
 |---|---|---|
-| The scan only reads | Common write calls fail lint; the scan runs on its own thread under a Landlock rule that allows only reading files and directories | `tools/verify.sh` traces the scan; `tests/sandbox.rs` shows a locked thread cannot write |
-| One file is written | Only `crates/audit-gui/src/store.rs` may write: accepted risks and last statuses, mode 0600, in `~/.local/state/audit`, from the main thread | `saved.rs` tests; stored lines are checked against known rule IDs on load |
+| The scan only reads | Common write calls fail lint; the scan runs on its own thread under a Landlock rule that allows only reading files and directories | `tools/verify.sh` traces the scan; `audit-core/src/sandbox.rs` shows the Landlock lock |
+| One file is written | Only `audit-gui/src/store.rs` may write: accepted risks and last statuses, mode 0600, in `~/.local/state/audit`, from the main thread | `audit-core/src/saved.rs` tests; stored lines are checked against known rule IDs on load |
 | No network | Network types and crates are banned; Landlock blocks TCP for the scan thread | `tools/verify.sh` traces for sockets; a trace of the window showed no internet sockets |
 | No root | The window refuses to scan when started as root | Code review of `running_as_root` |
 | No tracking | No telemetry code; printing fails lint; the saved file holds rule IDs and status letters, never system text | Code review; dependency list |
-|  score | The overview shows the score both with and without accepted risks | `crates/audit-gui/src/main.rs` |
+|  score | The overview shows the score both with and without accepted risks | `audit-gui/src/main.rs` |
 | Supply chain | Exact versions, `Cargo.lock` hashes, `cargo deny` | `./check.sh` |
 
 Limits: GTK and Mesa write their own caches (for example `~/.cache/mesa_shader_cache`) outside the scan thread. Landlock needs Linux 5.13 or newer, with TCP rules from 6.7; the window says what the kernel enforces. Audit is not an antivirus, and an attacker with root can fake what it reads.
@@ -43,7 +43,7 @@ Detection families:
 
 **Score.** Low checks weigh 1, Medium 3, High 6; a Pass earns full weight, a Warning half, a Fail none. Couldn't-check items are left out. Any failed High check is shown as Critical and caps the score at 40. Ranks: under 50 At risk, 50 to 74 Needs work, 75 to 89 Good, 90 and up Strong. If fewer than 60% of checks ran, the window says the score is a rough guide. Accepting a risk removes it from the score and the cap. The choice is saved and can be undone.
 
-The baseline is strict. Some fixes cost convenience; each finding's advice says so.
+
 
 ## 5. Checks
 
@@ -172,7 +172,7 @@ The baseline is strict. Some fixes cost convenience; each finding's advice says 
 
 Install Rust, GTK4/libadwaita development files, and `rpmbuild`/`dpkg-deb`.
 Run `./tools/package.sh` to build RPM and DEB packages with SHA-256 files in
-`dist/packages/`. Run the **Package release** workflow manually with an existing
+`dist/packages/`. adding  **Package release** workflow manually with an existing
 tag to build packages and upload them to a draft release.
 
 
@@ -195,17 +195,9 @@ Install Rust with [rustup](https://rustup.rs); `rust-toolchain.toml` selects the
     ./tools/verify.sh                              # trace the scan (needs strace)
     ./tools/release.sh                             # hardened release in dist/
 
-`check.sh` needs `cargo install --locked cargo-deny@0.22.3` once. `crates/audit-core` holds the checks and needs no GTK; `crates/audit-gui` is the window.
+`check.sh` needs `cargo install --locked cargo-deny@0.22.3` once. `audit-core` holds the checks and needs no GTK; `audit-gui` is the window.
 
-**Add a check:** define a `Rule` with a new ID, build the result with an `evaluate` function, add test cases for pass, fail and unreadable, and update the count in `tests/scan.rs`. **Upgrade a dependency:** change its exact version in `Cargo.toml`, run `cargo update -p NAME`, review the `Cargo.lock` diff, then `./check.sh`.
 
-## 7. Native release
-
-1. Set the version in `Cargo.toml` and add an entry to `CHANGELOG.md`.
-2. Run `./tools/verify.sh` (needs strace), then `./tools/release.sh`.
-3. `release.sh` runs `check.sh`, builds with `--locked` and remapped paths, fails unless the binary is position-independent with RELRO, BIND_NOW and a non-executable stack, then writes `dist/audit-VERSION-linux-ARCH.tar.gz` and `dist/SHA256SUMS`. File times, owners and gzip headers are fixed. Bit-identical binaries across machines are not yet verified.
-
-Users also need the GTK4 and libadwaita runtime packages (see README).
 
 ## 8. Dependencies
 
@@ -218,3 +210,4 @@ Four direct dependencies, all pinned to exact, current stable versions in `Cargo
 - Live firewall rules and encryption strength need root and are not judged.
 - Offline, pending updates are unknown; "packages changed" does not prove a security fix.
 - A folder swapped for a symlink during a read is not detected.
+
