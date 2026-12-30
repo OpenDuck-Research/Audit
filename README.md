@@ -39,8 +39,8 @@ Download the package **and its matching SHA-256 file**. Keep both files in the s
 
 | Distribution | Package | Verification |
 | :--- | :--- | :--- |
-| **Debian / Ubuntu** | [`.deb` package](https://github.com/OpenDuck-Research/Audit/releases/download/v1.0.0/audit_2.2.1_amd64.deb) | [SHA-256 file](https://github.com/OpenDuck-Research/Audit/releases/download/v1.0.0/audit_2.2.1_amd64.deb.sha256) |
-| **Fedora** | [`.rpm` package](https://github.com/OpenDuck-Research/Audit/releases/download/v1.0.0/audit-2.2.1-1.x86_64.rpm) | [SHA-256 file](https://github.com/OpenDuck-Research/Audit/releases/download/v1.0.0/audit-2.2.1-1.x86_64.rpm.sha256) |
+| **Debian / Ubuntu** | [`.deb` package](https://github.com/OpenDuck-Research/Audit/releases/latest) | [SHA-256 file](https://github.com/OpenDuck-Research/Audit/releases/latest) |
+| **Fedora** | [`.rpm` package](https://github.com/OpenDuck-Research/Audit/releases/latest) | [SHA-256 file](https://github.com/OpenDuck-Research/Audit/releases/latest) |
 
 Verify it. Continue only if the result says `OK`:
 
