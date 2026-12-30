@@ -11,7 +11,7 @@ publish = false
 # Exact versions: an upgrade is always a deliberate, reviewed edit.
 [workspace.dependencies]
 audit-core = { path = "audit-core" }
-libc = "=0.2.191"
+libc = "=0.2.192"
 landlock = "=0.4.8"
 gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_10"] }
 adw = { package = "libadwaita", version = "=0.9.2", features = ["v1_5"] }
