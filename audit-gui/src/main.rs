@@ -547,7 +547,7 @@ fn text(content: &str, classes: &[&str]) -> gtk::Label {
 fn show_about(parent: &adw::ApplicationWindow) {
     const SECTIONS: [(&str, &str); 4] = [
         (
-            "What Audit does",
+            "Audit",
             "Audit checks this computer's security and privacy settings: the kernel, disk encryption, files, network, firewall, accounts, camera and microphone, updates and app permissions. For each problem it shows why it matters and what you can do about it.",
         ),
         (
