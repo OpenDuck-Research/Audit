@@ -44,21 +44,6 @@ Download the package **and its matching SHA-256 file**. Keep both files in the s
 
 Verify it. Continue only if the result says `OK`:
 
-### Debian / Ubuntu
-
-Verify it. Continue only if the result says `OK`:
-
-```bash
-sha256sum -c audit_2.2.1_amd64.deb.sha256
-sudo apt install ./audit_2.2.1_amd64.deb
-```
-
-### Fedora
-
-```bash
-sha256sum -c audit-2.2.1-1.x86_64.rpm.sha256
-sudo dnf install ./audit-2.2.1-1.x86_64.rpm
-```
 
 ## Build from source
 
