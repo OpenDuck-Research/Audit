@@ -96,6 +96,25 @@ fn hashing(text: &str) -> (Status, String) {
     }
 }
 
+fn autologin(text: &str) -> (Status, String) {
+    let on = text.lines().any(|l| {
+        l.split_once('=').is_some_and(|(key, value)| {
+            key.trim().eq_ignore_ascii_case("AutomaticLoginEnable")
+                && value
+                    .split('#')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .eq_ignore_ascii_case("true")
+        })
+    });
+    if on {
+        (Status::Fail, "Automatic login is on".into())
+    } else {
+        (Status::Pass, "Off".into())
+    }
+}
+
 pub fn checks(fs: &Fs) -> Vec<Finding> {
     let gdm = if fs.stat("/etc/gdm/custom.conf").is_ok() {
         "/etc/gdm/custom.conf"
@@ -106,17 +125,7 @@ pub fn checks(fs: &Fs) -> Vec<Finding> {
         evaluate(fs, &ONLY_ROOT, "/etc/passwd", root_only),
         evaluate(fs, &SHELLS, "/etc/passwd", system_logins),
         evaluate(fs, &HASHING, "/etc/login.defs", hashing),
-        evaluate(fs, &AUTOLOGIN, gdm, |t| {
-            let on = t.lines().any(|l| {
-                l.replace(' ', "")
-                    .eq_ignore_ascii_case("AutomaticLoginEnable=true")
-            });
-            if on {
-                (Status::Fail, "Automatic login is on".into())
-            } else {
-                (Status::Pass, "Off".into())
-            }
-        }),
+        evaluate(fs, &AUTOLOGIN, gdm, autologin),
     ]
 }
 
@@ -149,5 +158,17 @@ mod tests {
             Status::Pass
         );
         assert_eq!(root_only(bad).0, Status::Fail);
+    }
+
+    #[test]
+    fn automatic_login_whitespace_and_comments() {
+        assert_eq!(
+            autologin("[daemon]\nAutomaticLoginEnable = true # enabled\n").0,
+            Status::Fail
+        );
+        assert_eq!(
+            autologin("[daemon]\nAutomaticLoginEnable\t=\tfalse\n").0,
+            Status::Pass
+        );
     }
 }
